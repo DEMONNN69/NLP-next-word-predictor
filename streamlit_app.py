@@ -54,8 +54,19 @@ st.markdown("""
 def load_model_and_tokenizer():
     """Load the trained model and tokenizer"""
     try:
-        # Load model
-        model = tf.keras.models.load_model('model.h5')
+        # Custom object scope for loading the model with tf.nn.softmax
+        import keras
+        
+        # Load model with custom objects
+        with keras.saving.custom_object_scope({'softmax_v2': tf.nn.softmax}):
+            model = tf.keras.models.load_model('model.h5', compile=False)
+        
+        # Recompile the model
+        model.compile(
+            loss='categorical_crossentropy',
+            optimizer='adam',
+            metrics=['accuracy']
+        )
         
         # Initialize and fit tokenizer
         tokenizer = Tokenizer()
